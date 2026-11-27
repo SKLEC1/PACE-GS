@@ -1,0 +1,47 @@
+{
+  "model": {
+    "sh_degree": 3,
+    "source_path": "",
+    "model_path": "",
+    "images": "images",
+    "resolution": 1,
+    "white_background": false,
+    "data_device": "cuda",
+    "eval": false
+  },
+  "pipeline": {
+    "separate_sh": true,
+    "convert_SHs_python": false,
+    "compute_cov3D_python": false,
+    "debug": false,
+    "antialiasing": false
+  },
+  "optimization": {
+    "iterations": 12857,
+    "position_lr_init": 0.00016,
+    "position_lr_final": 0.0000016,
+    "position_lr_delay_mult": 0.01,
+    "position_lr_max_steps": 12857,
+    "feature_lr": 0.0025,
+    "shfeature_lr": 0.005,
+    "opacity_lr": 0.025,
+    "scaling_lr": 0.005,
+    "rotation_lr": 0.001,
+    "percent_dense": 0.001,
+    "lambda_dssim": 0.2,
+    "densification_interval": 214,
+    "opacity_reset_interval": 1286,
+    "densify_from_iter": 214,
+    "densify_until_iter": 6429,
+    "densify_grad_threshold": 0.0002,
+    "loss_thresh": 0.1,
+    "grad_abs_thresh": 0.0012,
+    "highfeature_lr": 0.005,
+    "lowfeature_lr": 0.0025,
+    "grad_thresh": 0.0002,
+    "dense": 0.001,
+    "mult": 0.5,
+    "random_background": false,
+    "optimizer_type": "default"
+  }
+}

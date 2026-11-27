@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pace-gs"
+version = "0.1.0"
+description = "Efficient Gaussian splatting with view-aware color encoding"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "plyfile>=1.0", "zstandard>=0.21", "Pillow>=9"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+prepare = ["opencv-python-headless>=4.8,<4.12"]
+metrics = ["torchmetrics[image]>=1.4,<2"]
+
+[project.scripts]
+pace-gs = "pace_gs.cli:main"
+
+[tool.setuptools]
+packages = ["pace_gs"]
+
+[tool.setuptools.package-data]
+pace_gs = ["preset.json"]

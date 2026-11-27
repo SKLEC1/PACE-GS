@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 318" role="img" aria-labelledby="title desc">
+  <title id="title">PACE-GS: from photographs to a compact, view-aware Gaussian model</title>
+  <desc id="desc">Training-only calibrated views feed a fast Gaussian reconstruction and a camera response model. After fitting, the Gaussian geometry is frozen. Training camera visibility guides color quantization on the SPZ grid. The result is a standard SPZ plus an optional frozen camera-response sidecar.</desc>
+  <g font-family="Arial, Helvetica, sans-serif">
+  <rect x="1" y="1" width="1108" height="316" rx="15" fill="#faf8f2" stroke="#d6ded9"/>
+  <text x="30" y="43" font-size="31" font-weight="bold" fill="#16383c">PACE-GS</text><text x="195" y="42" font-size="16" fill="#2e4851">One scene fit. A standard SPZ file for viewing.</text>
+  <rect x="30" y="73" width="285" height="165" rx="13" fill="#edf2ed" stroke="#b2cbc1"/>
+  <text x="50" y="101" font-size="13" font-weight="bold" letter-spacing="1.5" fill="#48656c">01  /  OBSERVE</text><text x="50" y="140" font-size="23" font-weight="bold" fill="#15343b">Calibrated photographs</text>
+  <text x="50" y="177" font-size="16" fill="#2e4851">Training RGB and poses</text><text x="50" y="203" font-size="16" fill="#2e4851">Camera ID for each image</text>
+  <path d="M316 154h19" fill="none" stroke="#53777e" stroke-width="2"/><path d="M334 149l7 5-7 5z" fill="#53777e"/>
+  <rect x="344" y="73" width="324" height="165" rx="13" fill="#e5f3f0" stroke="#9ebfb7"/>
+  <text x="365" y="101" font-size="13" font-weight="bold" letter-spacing="1.5" fill="#48656c">02  /  FIT</text><text x="365" y="140" font-size="23" font-weight="bold" fill="#15343b">Photometric reconstruction</text>
+  <text x="365" y="177" font-size="16" fill="#2e4851">Sparse Gaussians + camera response</text><text x="365" y="203" font-size="16" fill="#2e4851">15,000 steps in total</text>
+  <path d="M669 154h19" fill="none" stroke="#53777e" stroke-width="2"/><path d="M687 149l7 5-7 5z" fill="#53777e"/>
+  <rect x="697" y="73" width="383" height="165" rx="13" fill="#f9ecd7" stroke="#d5b781"/>
+  <text x="718" y="101" font-size="13" font-weight="bold" letter-spacing="1.5" fill="#48656c">03  /  ENCODE</text><text x="718" y="140" font-size="23" font-weight="bold" fill="#15343b">View-aware color encoding</text>
+  <text x="718" y="177" font-size="16" fill="#2e4851">Weight training views by visibility.</text><text x="718" y="203" font-size="16" fill="#2e4851">Choose legal color codes under a byte cap.</text>
+  <path d="M31 258h1048" stroke="#ced8d2"/>
+  <text x="31" y="289" font-size="16" fill="#2e4851"><tspan font-weight="700">Output:</tspan> SPZ v4 for canonical viewing; add the camera-response sidecar to reproduce photometric renders.</text>
+  </g>
+</svg>
