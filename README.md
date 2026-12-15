@@ -2,7 +2,7 @@
 
 **Efficient Gaussian Splatting with View-Aware Color Encoding**
 
-[Method](#how-it-works) · [Results](#results) · [Getting started](#getting-started) · [Reproduction guide](docs/setup.md) · [Per-scene numbers](docs/results.md)
+[Method](#how-it-works) · [Results](#results) · [Getting started](#getting-started) · [Reproduction guide](docs/setup.md) · [Per-scene results](docs/results.md#per-scene-results)
 
 PACE-GS reconstructs a scene from photographs with different exposures and color balances, then writes a compact Gaussian model for viewing. The camera response is learned during a short fit. At export, the encoder uses the directions from which each Gaussian was visible to decide how to round its color coefficients. It does not retrain the scene or change the SPZ decoder.
 
@@ -22,14 +22,27 @@ PACE-GS reconstructs a scene from photographs with different exposures and color
 
 ## Results
 
-Four shared public scenes: ETH3D **office** and **courtyard**, NVIDIA PPISP-auto **Toro** and **Valiant**. Each system used a 640-pixel long edge, 15,000 total updates, and one RTX 4090. Values are scene means; image metrics are computed on held-out renders **after decoding**.
+**PACE-GS produced the smallest model in all 15 scenes** (2.00–7.73 MB, including the camera model). It ranked second in mean total time and third in mean PSNR. Compared with FastGS, it used 87.1% less storage and took 8.65 s longer per scene on average.
 
-| System | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Train (s) | Encode (s) | Train + encode (s) | Stored (MB) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Original 3DGS + official SPZ | 21.47 | 0.7894 | 0.2301 | 232.81 | 2.78 | 235.60 | 22.68 |
-| **PACE-GS** | **25.08** | **0.8510** | **0.1631** | **51.08** | **2.52** | **53.60** | **4.64** |
+[Dataset means (Table A.1)](docs/results.md#quality-by-dataset-table-a1) · [All 135 measurements](docs/results.md#per-scene-results) · [Full-precision CSV](docs/per-scene.csv) · [Protocol](docs/results.md#evaluation-protocol)
 
-The 3.61 dB difference compares **complete systems**, not two encoders on the same PLY. For the encoder-only comparison, see [per-scene results, matched-backbone ablations, and timing scope](docs/results.md). Encoding time depends on scene size; the table is not a viewer FPS measurement.
+### Complete systems (Table 1)
+
+We evaluated nine systems on the same held-out views of 15 public scenes: ETH3D (2), PPISP-auto (4) and Mip-NeRF 360 (9). All runs used seed 0, a 640-pixel long edge, 15,000 updates and one RTX 4090. Each scene has equal weight. The eight baselines use their native outputs; PACE-GS is scored after decoding the two-layout SPZ export with its frozen camera model.
+
+| System | Size (MB) ↓ | vs. PACE-GS | Time (s) ↓ | PSNR (dB) ↑ | SSIM ↑ | LPIPS ↓ |
+|:--|--:|--:|--:|--:|--:|--:|
+| SAD-GS [SIGGRAPH'26] | 615.81 | 122.81× | 179.79 | 26.13 | 0.8174 | **0.1147** |
+| 3DGS [SIGGRAPH'23] | 406.09 | 80.99× | 301.20 | 25.79 | 0.8203 | 0.1532 |
+| AmbiSuR [ICML'26] | 383.68 | 76.52× | 1317.26 | 24.36 | 0.7968 | 0.1631 |
+| LiteGS [ECCV'26] | 242.63 | 48.39× | 73.87 | 26.80 | 0.8411 | 0.1220 |
+| PPISP [CVPR'26] | 237.44 | 47.35× | 367.21 | **27.13** | **0.8455** | 0.1254 |
+| 3DGS-MCMC [NeurIPS'24] | 236.00 | 47.07× | 295.54 | 26.39 | 0.8394 | 0.1312 |
+| GS-W [ECCV'24] | ≥160.87 | ≥32.08× | 1334.70 | 24.18 | 0.7298 | 0.2808 |
+| FastGS [CVPR'26] | 38.73 | 7.72× | **46.43** | 25.82 | 0.8139 | 0.1829 |
+| **PACE-GS** [Ours] | **5.01** | 1.00× | 55.08 | 26.51 | 0.8210 | 0.1671 |
+
+Time includes fitting and any encoding. Size ratios divide each system's mean size by the PACE-GS mean **before rounding**. GS-W storage is a lower bound (≥) because it excludes the reference photos needed at inference. Bold numbers mark the best reported means. The [encoder ablation](docs/results.md#encoder-only-comparison) uses the same frozen models for both encoders and is separate from this system comparison.
 
 ## Getting started
 
