@@ -155,6 +155,6 @@ If you have a fitted degree-3 PLY, its frozen camera model and ordered training 
 
 ## Acknowledgments
 
-PACE-GS uses [FastGS](https://github.com/fastgs/FastGS) for fast fitting and density control, [NVIDIA PPISP](https://github.com/nv-tlabs/ppisp) for camera response, and [Niantic SPZ](https://github.com/nianticlabs/spz) for the file format and reference codec. We thank these teams and the authors of [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting).
+We thank the authors and contributors of [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting), [FastGS](https://github.com/fastgs/FastGS), [PPISP](https://github.com/nv-tlabs/ppisp), [SPZ](https://github.com/nianticlabs/spz), and [COLMAP](https://github.com/colmap/colmap) for sharing their work with the research community.
 
 [Figure credits](assets/CREDITS.md) · [Datasets and third-party terms](docs/third-party.md)
