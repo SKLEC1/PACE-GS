@@ -67,7 +67,17 @@ Each table averages the same seed-0 scene results as Table 1 within one dataset.
 
 ## Encoder-only comparison
 
-The separate encoder ablation uses 39 frozen reconstructions (three seeds for each of nine Mip-NeRF 360 and four PPISP-auto scenes). With the same Gaussians, poses and camera model, replacing official SPZ with the wider 14-layout PACE search improved mean PSNR by **0.336 dB** on Mip-NeRF 360 and **0.169 dB** on PPISP-auto. These ablation runs are not mixed into the seed-0 system tables.
+**Released encoder (two layouts).** On the 15 seed-0 reconstructions in [Table 1](../README.md#complete-systems-table-1), replacing official SPZ with `shortlist2` improved PSNR on every scene. Mean PSNR rose from 26.20 to 26.51 dB and mean storage fell from 5.08 to 5.01 MB, including the camera model.
+
+**Wider search (14 layouts).** The separate three-seed study pairs the encoders on 45 frozen reconstructions (15 scenes × 3 seeds). The seed-0 office fit here comes from a separate run. Each comparison fixes the Gaussians, camera model and poses. The table shows the 1% byte allowance variant of `full14`; times are for encoding alone.
+
+| Dataset | Models | Float PSNR | Official SPZ PSNR | PACE PSNR | SPZ → PACE (MB) | SPZ → PACE (s) |
+|:--|--:|--:|--:|--:|--:|--:|
+| ETH3D | 6 | 25.644 | 25.396 | 25.567 | 4.889 → 4.871 | 0.26 → 5.87 |
+| PPISP-auto | 12 | 24.279 | 24.007 | 24.176 | 4.744 → 4.697 | 0.32 → 7.01 |
+| Mip-NeRF 360 | 27 | 28.350 | 27.493 | 27.829 | 5.279 → 5.188 | 0.46 → 10.13 |
+
+Across the 45 models, the wider search recovered **0.270 dB of the 0.620 dB** lost to official SPZ quantization (43.5%). These are paper ablations; the [system CSV](per-scene.csv) contains only the 135 seed-0 system measurements.
 
 ## Per-scene results
 

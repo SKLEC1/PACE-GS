@@ -10,4 +10,4 @@ This repository contains PACE-GS integration, preparation, export, rendering and
 | 3D Gaussian Splatting | Original scene representation and system comparator | [Graphdeco / Inria](https://github.com/graphdeco-inria/gaussian-splatting) |
 | ETH3D, Mip-NeRF 360, NVIDIA PPISP | Public evaluation scenes | [ETH3D](https://www.eth3d.net/datasets) · [Mip-NeRF 360](https://jonbarron.info/mipnerf360/) · [NVIDIA dataset and license](https://huggingface.co/datasets/nvidia/PhysicalAI-NuRec-PPISP) |
 
-The illustrative NVIDIA image and its rendered comparisons are credited separately in [figure credits](../assets/CREDITS.md). Upstream licenses apply to their respective materials. This repository does not grant a new license to those materials. No blanket license for the original repository code is declared in this revision.
+See the [figure credits](../assets/CREDITS.md) for ETH3D and NVIDIA photographs, rendered comparisons and paper illustrations. Upstream licenses apply to their respective materials. This repository does not grant a new license to those materials. No blanket license for the original repository code is declared in this revision.

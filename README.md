@@ -1,34 +1,62 @@
-# PACE-GS
+<h1 align="center">PACE-GS: Efficient Gaussian Splatting<br>with View-Aware Color Encoding</h1>
 
-**Efficient Gaussian Splatting with View-Aware Color Encoding**
+<p align="center">
+  <a href="#abstract">Abstract</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">Method</a> &nbsp;·&nbsp;
+  <a href="#results">Results</a> &nbsp;·&nbsp;
+  <a href="#getting-started">Quick start</a> &nbsp;·&nbsp;
+  <a href="docs/setup.md">Reproduction guide</a> &nbsp;·&nbsp;
+  <a href="docs/per-scene.csv">Benchmark CSV</a>
+</p>
 
-[Method](#how-it-works) · [Results](#results) · [Getting started](#getting-started) · [Reproduction guide](docs/setup.md) · [Per-scene results](docs/results.md#per-scene-results)
+<p align="center">
+  15-scene means &nbsp;·&nbsp; <strong>5.01 MB</strong> per scene &nbsp;·&nbsp;
+  <strong>51.77 s</strong> training &nbsp;·&nbsp; <strong>3.30 s</strong> encoding &nbsp;·&nbsp;
+  <strong>26.51 dB</strong> PSNR
+</p>
 
-PACE-GS reconstructs a scene from photographs with different exposures and color balances, then writes a compact Gaussian model for viewing. The camera response is learned during a short fit. At export, the encoder uses the directions from which each Gaussian was visible to decide how to round its color coefficients. It does not retrain the scene or change the SPZ decoder.
+[![Five systems rendering the same held-out view of the ETH3D courtyard. PACE-GS is on the right.](assets/fig01-courtyard.png)](assets/fig01-courtyard.png)
 
-| Held-out photograph | Official SPZ | PACE-GS export |
-|:--:|:--:|:--:|
-| [![Struktur28 reference photograph](assets/struktur-reference.png)](assets/struktur-reference.png) | [![Held-out render from the official SPZ](assets/struktur-stock.png)](assets/struktur-stock.png) | [![Held-out render from the PACE SPZ](assets/struktur-pace.png)](assets/struktur-pace.png) |
+**[ETH3D · courtyard](docs/results.md#courtyard).** Each strip shows the same viewpoint. PSNR, SSIM and LPIPS are averages over all five test views. The bottom row shows total time and model size. [Figure credits](assets/CREDITS.md)
 
-*Struktur28, NVIDIA PPISP-auto.* The camera is the middle entry of the held-out list; it was not used to fit the scene or the encoder. Both renders use the same frozen reconstruction, sensor controller, and pose. Click a panel for its full 640 × 479 image. [Image credit and license](assets/CREDITS.md).
+## Abstract
+
+Virtual tours and cultural heritage archives need detailed 3D scenes that are quick to reconstruct and small enough to share. With a limited number of Gaussians, fitting differences in exposure across photographs can come at the expense of view-dependent detail. Rounding color coefficients independently can distort that detail further.
+
+We present PACE-GS, a framework for fast 3D Gaussian reconstruction and compact storage that preserves view-dependent detail. We allocate Gaussians using multiview observations and model camera response to compensate for exposure and color differences. During compression, we weight color errors by each Gaussian's contribution to sampled views and adjust the constant color term to offset rounding errors in directional coefficients. Standard SPZ decoders can read the resulting codes.
+
+Compared with eight representative methods, including recent state-of-the-art approaches, PACE-GS produced the smallest model for each of 15 scenes across three public datasets while maintaining highly competitive novel-view fidelity. On a single RTX 4090, training took under a minute for every scene. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3DGS and achieved 0.71 dB higher mean PSNR while using only 1/81 as much storage on average.
 
 ## How it works
 
-![PACE-GS method overview](assets/overview.svg)
+[![A scene and a camera model are fitted together. Visibility guides color encoding, and the camera model can be applied after decoding.](assets/fig02-framework.png)](assets/fig02-framework.png)
 
-1. **Fit once.** FastGS supplies the fast Gaussian training and density control; PPISP models how camera and exposure change the observed RGB. The 15,000-step budget includes the camera-controller phase.
-2. **Encode for the views that matter.** PACE estimates how ordinary SPZ rounding changes each Gaussian’s directional color, weighting the error by visibility in up to 16 training cameras. It corrects only the constant and first-order spherical-harmonic terms on the legal SPZ grid and meters the actual compressed bytes.
-3. **Use a standard decoder.** `scene.spz` carries the canonical scene and needs no custom SPZ decoder. The separate frozen `isp.pth` is used for camera-matched renders and is included in our reported sizes. A generic SPZ viewer does **not** apply that controller.
+**Reconstruction.** A window reflection shifts with the viewpoint, while automatic exposure can darken the entire building. PACE-GS fits a camera model to account for exposure and color changes so the Gaussians can represent the reflection. The [15,000-step schedule](pace_gs/training.py) includes 12,857 joint updates and 2,143 camera-controller updates.
+
+**Encoding.** A viewer sees the sum of the color terms, so errors from rounding them separately can reinforce one another. The [encoder](pace_gs/color.py) estimates that error from up to 16 training poses, giving more weight to directions where a Gaussian contributes more to the image. It adjusts the constant and first-order color codes, then [checks the compressed file size](pace_gs/export.py). No retraining or test photographs are needed.
+
+<details>
+<summary><strong>Why visibility changes the best color code</strong></summary>
+
+[![At SH1 = 2, increasing the weight of one view shifts the best DC code from 1 to 2.](assets/fig03-directional-codes.png)](assets/fig03-directional-codes.png)
+
+In this two-view example, independent rounding gives the pair (SH1, DC) = (2, 1). If the first view carries four times the weight of the second, the best continuous DC value at SH1 = 2 shifts to 1.60. Rounding to (2, 2) now gives lower visible color error.
+
+</details>
+
+**Viewing.** A standard SPZ v4 decoder reads `scene.spz`. For the camera-matched images in the benchmark, the [renderer](pace_gs/render.py) also applies the frozen `isp.pth` camera model. Both files count toward the reported size. The diagram shows *Valiant* from [NVIDIA PPISP-auto](assets/CREDITS.md).
 
 ## Results
 
-**PACE-GS produced the smallest model in all 15 scenes** (2.00–7.73 MB, including the camera model). It ranked second in mean total time and third in mean PSNR. Compared with FastGS, it used 87.1% less storage and took 8.65 s longer per scene on average.
+Across 15 scenes, PACE-GS had the **smallest model on every scene**, the second-lowest mean total time and the third-highest mean PSNR. Its largest model (7.73 MB) was smaller than the smallest native baseline model (12.01 MB).
 
-[Dataset means (Table A.1)](docs/results.md#quality-by-dataset-table-a1) · [All 135 measurements](docs/results.md#per-scene-results) · [Full-precision CSV](docs/per-scene.csv) · [Protocol](docs/results.md#evaluation-protocol)
+[![Mean held-out PSNR versus model size and total time. PACE-GS is the gold diamond in each panel.](assets/fig05-quality-cost.png)](assets/fig05-quality-cost.png)
+
+[Dataset means](docs/results.md#quality-by-dataset-table-a1) · [All 135 measurements](docs/results.md#per-scene-results) · [Evaluation protocol](docs/results.md#evaluation-protocol) · [Encoder ablation](docs/results.md#encoder-only-comparison)
 
 ### Complete systems (Table 1)
 
-We evaluated nine systems on the same held-out views of 15 public scenes: ETH3D (2), PPISP-auto (4) and Mip-NeRF 360 (9). All runs used seed 0, a 640-pixel long edge, 15,000 updates and one RTX 4090. Each scene has equal weight. The eight baselines use their native outputs; PACE-GS is scored after decoding the two-layout SPZ export with its frozen camera model.
+We used one RTX 4090, a 640-pixel long edge, 15,000 steps and seed 0. Each scene has equal weight: ETH3D (2), PPISP-auto (4) and Mip-NeRF 360 (9). Each baseline uses its native output. PACE-GS uses the decoded two-layout export and the camera model.
 
 | System | Size (MB) ↓ | vs. PACE-GS | Time (s) ↓ | PSNR (dB) ↑ | SSIM ↑ | LPIPS ↓ |
 |:--|--:|--:|--:|--:|--:|--:|
@@ -40,31 +68,81 @@ We evaluated nine systems on the same held-out views of 15 public scenes: ETH3D 
 | 3DGS-MCMC [NeurIPS'24] | 236.00 | 47.07× | 295.54 | 26.39 | 0.8394 | 0.1312 |
 | GS-W [ECCV'24] | ≥160.87 | ≥32.08× | 1334.70 | 24.18 | 0.7298 | 0.2808 |
 | FastGS [CVPR'26] | 38.73 | 7.72× | **46.43** | 25.82 | 0.8139 | 0.1829 |
-| **PACE-GS** [Ours] | **5.01** | 1.00× | 55.08 | 26.51 | 0.8210 | 0.1671 |
+| **PACE-GS** [Ours] | **5.01** | 1.00× | 55.08<br><sub>(enc. 3.30 s)</sub> | 26.51 | 0.8210 | 0.1671 |
 
-Time includes fitting and any encoding. Size ratios divide each system's mean size by the PACE-GS mean **before rounding**. GS-W storage is a lower bound (≥) because it excludes the reference photos needed at inference. Bold numbers mark the best reported means. The [encoder ablation](docs/results.md#encoder-only-comparison) uses the same frozen models for both encoders and is separate from this system comparison.
+Time includes encoding. The **5.82×** speedup compares training alone (301.20 s vs. 51.77 s). We calculate totals, differences and ratios before rounding. GS-W storage excludes reference photos (≥). The plot skips 440–1260 s, where there are no measurements.
+
+<details>
+<summary><strong>Compare held-out views and magnified details · office and courtyard</strong></summary>
+
+[![Two ETH3D reference photographs and six reconstructions per scene, with matched close-ups of desk objects and windows.](assets/fig04-system-views.jpg)](assets/fig04-system-views.jpg)
+
+White and yellow boxes mark the top and bottom crops. Image scores are scene means across four test views for [office](docs/results.md#office) and five for [courtyard](docs/results.md#courtyard). The [ETH3D photographs](https://www.eth3d.net/datasets) are resized and cropped under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+</details>
+
+<details>
+<summary><strong>Compare encoders on a single frozen model · Struktur28</strong></summary>
+
+| Held-out photograph | Official SPZ | PACE-GS export |
+|:--:|:--:|:--:|
+| [![Struktur28 reference photograph](assets/struktur-reference.png)](assets/struktur-reference.png) | [![Held-out render from the official SPZ](assets/struktur-stock.png)](assets/struktur-stock.png) | [![Held-out render from the PACE SPZ](assets/struktur-pace.png)](assets/struktur-pace.png) |
+
+*Struktur28, NVIDIA PPISP-auto.* The camera is the middle entry of the held-out list; it was not used to fit the scene or the encoder. Both renders use the same frozen reconstruction, sensor controller, and pose. Click a panel for its full 640 × 479 image. [Image credit and license](assets/CREDITS.md).
+
+</details>
 
 ## Getting started
 
-Install the [pinned CUDA backends and official SPZ tools](docs/setup.md). The commands below use a POSIX shell and run from the repository root. In PowerShell, use `$env:SPZ_TOOLS` instead of `"$SPZ_TOOLS"`. Each output directory must be new or empty.
+To verify the reported system results **without a GPU**, run:
+
+```bash
+git clone https://github.com/SKLEC1/PACE-GS.git
+cd PACE-GS
+python docs/check_results.py
+```
+
+### Reconstruct and export a scene
+
+Install the [pinned CUDA backends and SPZ utilities](docs/setup.md), then [prepare the data](docs/setup.md#data-and-protocol). The example uses ETH3D office in a POSIX shell. Run from the repository root with new or empty output directories. For PPISP-auto, switch to `--split-policy by-camera`.
 
 ```bash
 # 1. Undistorted source images + calibrated COLMAP sparse model (ETH3D example).
-python -m pace_gs prepare --images datasets/office/images --sparse datasets/office/sparse/0 --split-policy by-scene --out runs/office/input
+python -m pace_gs prepare \
+  --images datasets/office/images \
+  --sparse datasets/office/sparse/0 \
+  --split-policy by-scene \
+  --out runs/office/input
 
 # 2. Fit the scene using training RGB only.
-python -m pace_gs train --data runs/office/input/train_input --cameras runs/office/input/train.json --seed 0 --out runs/office/fit
+python -m pace_gs train \
+  --data runs/office/input/train_input \
+  --cameras runs/office/input/train.json \
+  --seed 0 \
+  --out runs/office/fit
 
 # 3. Export the existing model; no photographs or optimizer enter this command.
-python -m pace_gs encode --model runs/office/fit/model.ply --isp runs/office/fit/isp.pth --train-cameras runs/office/fit/train.json --tools "$SPZ_TOOLS" --out runs/office/export
+python -m pace_gs encode \
+  --model runs/office/fit/model.ply \
+  --isp runs/office/fit/isp.pth \
+  --train-cameras runs/office/fit/train.json \
+  --tools "$SPZ_TOOLS" \
+  --out runs/office/export
 
 # 4. Decode the final SPZ and render the held-out cameras with the frozen sensor response.
-python -m pace_gs render --spz runs/office/export/scene.spz --isp runs/office/export/isp.pth --train-cameras runs/office/fit/train.json --cameras runs/office/input/test.json --tools "$SPZ_TOOLS" --out runs/office/test
+python -m pace_gs render \
+  --spz runs/office/export/scene.spz \
+  --isp runs/office/export/isp.pth \
+  --train-cameras runs/office/fit/train.json \
+  --cameras runs/office/input/test.json \
+  --tools "$SPZ_TOOLS" \
+  --out runs/office/test
 ```
 
-Already have a fitted degree-3 PLY, its frozen ISP and its ordered training poses? Start at **step 3**. For canonical renders, omit both `--isp` and `--train-cameras` from **render**. To score before PNG quantization, add `--reference-images runs/office/input/images` to **render** after installing the metric dependencies. For PPISP-auto preparation, use `--split-policy by-camera`.
+If you have a fitted degree-3 PLY, its frozen camera model and ordered training poses, start at **step 3**. For canonical rendering, omit `--isp` and `--train-cameras` from **render**. To score the unrounded images, install the [metric dependencies](docs/setup.md) and add `--reference-images runs/office/input/images` to **render**.
 
-## Repository map
+<details>
+<summary><strong>Code map</strong></summary>
 
 | Path | Role |
 |---|---|
@@ -73,6 +151,10 @@ Already have a fitted degree-3 PLY, its frozen ISP and its ordered training pose
 | [export.py](pace_gs/export.py) · [render.py](pace_gs/render.py) · [metrics.py](pace_gs/metrics.py) | Frozen-model export, standard decoding, held-out rendering and metrics |
 | [tests/](tests) · [setup](docs/setup.md) | Portable tests, official codec interoperability and pinned dependency instructions |
 
+</details>
+
 ## Acknowledgments
 
-PACE-GS builds on [FastGS](https://github.com/fastgs/FastGS), [NVIDIA PPISP](https://github.com/nv-tlabs/ppisp), [Niantic SPZ](https://github.com/nianticlabs/spz), and the original [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting). Our contribution here is their integration under a short reconstruction budget and the view-aware, rate-limited color encoder. Upstream implementations, full datasets and model checkpoints are not redistributed; see [dependencies and credits](docs/third-party.md).
+PACE-GS uses [FastGS](https://github.com/fastgs/FastGS) for fast fitting and density control, [NVIDIA PPISP](https://github.com/nv-tlabs/ppisp) for camera response, and [Niantic SPZ](https://github.com/nianticlabs/spz) for the file format and reference codec. We thank these teams and the authors of [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting).
+
+[Figure credits](assets/CREDITS.md) · [Datasets and third-party terms](docs/third-party.md)

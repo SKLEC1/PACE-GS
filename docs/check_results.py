@@ -74,7 +74,8 @@ def main():
     scenes = [s for group in SCENES.values() for s in group]
 
     def averages(method, subset):
-        return {k: mean(data[method, s][k] for s in subset) for k in (*QUALITY, "size_mb", "total_s")}
+        return {k: mean(data[method, s][k] for s in subset)
+                for k in (*QUALITY, "size_mb", "total_s", "encode_s")}
 
     def check(table, key, expected):
         printed = table.pop(key, None)
@@ -85,6 +86,8 @@ def main():
     for method in METHODS:
         avg = averages(method, scenes)
         total = f"{avg['total_s']:.2f}"
+        if method == "PACE-GS":
+            total += f"<br><sub>(enc. {avg['encode_s']:.2f} s)</sub>"
         ratio = size(method, avg["size_mb"] / reference) + "×"
         check(summary, ("Complete systems (Table 1)", method),
               [size(method, avg["size_mb"]), ratio, total, *quality(avg)])
