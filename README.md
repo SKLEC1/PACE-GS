@@ -21,11 +21,11 @@
 
 ## Abstract
 
-Virtual tours and cultural heritage archives need detailed 3D scenes that are quick to reconstruct and small enough to share. With a limited number of Gaussians, fitting differences in exposure across photographs can come at the expense of view-dependent detail. Rounding color coefficients independently can distort that detail further.
+Virtual tours and 3D site documentation require detailed models that are quick to build and easy to share. Fitting fewer Gaussians saves time, but modeling exposure changes across photographs can leave less capacity for view-dependent detail such as reflections. During compression, rounding errors can add up in some views and shift colors.
 
-We present PACE-GS, a framework for fast 3D Gaussian reconstruction and compact storage that preserves view-dependent detail. We allocate Gaussians using multiview observations and model camera response to compensate for exposure and color differences. During compression, we weight color errors by each Gaussian's contribution to sampled views and adjust the constant color term to offset rounding errors in directional coefficients. Standard SPZ decoders can read the resulting codes.
+We present PACE-GS for fast reconstruction and compact storage of Gaussian scenes. It models camera response during fitting and uses the fitted scene colors to guide compression. The encoder corrects rounding errors across views by adjusting the constant color term, then jointly refines the constant and first-order coefficients within a byte budget. Standard SPZ decoders can read the result.
 
-Compared with eight representative methods, including recent state-of-the-art approaches, PACE-GS produced the smallest model for each of 15 scenes across three public datasets while maintaining highly competitive novel-view fidelity. On a single RTX 4090, training took under a minute for every scene. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3DGS and achieved 0.71 dB higher mean PSNR while using only 1/81 as much storage on average.
+We compared the native outputs of PACE-GS and eight representative baselines, including recent state-of-the-art methods. PACE-GS produced the smallest models on all 15 scenes across three public datasets while maintaining highly competitive novel-view quality. Training took under a minute per scene on a single RTX 4090. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3DGS, improved mean PSNR by 0.71 dB and used 1/81 as much storage on average.
 
 ## How it works
 
@@ -48,7 +48,7 @@ In this two-view example, independent rounding gives the pair (SH1, DC) = (2, 1)
 
 ## Results
 
-Across 15 scenes, PACE-GS had the **smallest model on every scene**, the second-lowest mean total time and the third-highest mean PSNR. Its largest model (7.73 MB) was smaller than the smallest native baseline model (12.01 MB).
+Among the nine systems evaluated in their native formats, PACE-GS had the **smallest model on all 15 scenes**, the second-lowest mean total time and the third-highest mean PSNR. Its largest model (7.73 MB) was smaller than the smallest native baseline model (12.01 MB).
 
 [![Mean held-out PSNR versus model size and total time. PACE-GS is the gold diamond in each panel.](assets/fig05-quality-cost.png)](assets/fig05-quality-cost.png)
 
