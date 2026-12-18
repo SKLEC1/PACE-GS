@@ -21,11 +21,13 @@
 
 ## Abstract
 
-Virtual tours and 3D site documentation require detailed models that are quick to build and easy to share. Fitting fewer Gaussians saves time, but modeling exposure changes across photographs can leave less capacity for view-dependent detail such as reflections. During compression, rounding errors can add up in some views and shift colors.
+Faster reconstruction makes virtual tours and 3D site archives easier to update, while compact models reduce storage and transmission costs. Using fewer Gaussians and fewer bits can compromise novel-view quality. Direct fitting can mistake exposure differences for view-dependent color changes, and independent quantization ignores how spherical harmonic coefficients combine in each view.
 
-We present PACE-GS for fast reconstruction and compact storage of Gaussian scenes. It models camera response during fitting and uses the fitted scene colors to guide compression. The encoder corrects rounding errors across views by adjusting the constant color term, then jointly refines the constant and first-order coefficients within a byte budget. Standard SPZ decoders can read the result.
+We present PACE-GS for fast reconstruction and compact storage. We jointly fit the scene and camera response, then use the fitted scene colors to guide compression. The encoder adjusts the constant term to offset shared rounding errors, then refines it jointly with first-order coefficients under a byte budget. Standard SPZ decoders can read the result.
 
 We compared the native outputs of PACE-GS and eight representative baselines, including recent state-of-the-art methods. PACE-GS produced the smallest models on all 15 scenes across three public datasets while maintaining highly competitive novel-view quality. Training took under a minute per scene on a single RTX 4090. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3DGS, improved mean PSNR by 0.71 dB and used 1/81 as much storage on average.
+
+Code is available at <https://github.com/SKLEC1/PACE-GS>.
 
 ## How it works
 
