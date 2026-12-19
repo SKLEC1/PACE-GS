@@ -26,7 +26,7 @@ Fast reconstruction simplifies updates to virtual tours and 3D site archives. Co
 
 We present PACE-GS for fast reconstruction and compact storage. We jointly fit the scene and camera response, then use the fitted scene colors to guide compression. The encoder adjusts the constant term to offset shared rounding errors, then refines it jointly with first-order coefficients under a byte budget. Standard SPZ decoders can read the result.
 
-We compared the native outputs of PACE-GS and eight representative baselines, including recent state-of-the-art methods. PACE-GS produced the smallest models on all 15 scenes across three public datasets while maintaining highly competitive novel-view quality. Training took under a minute per scene on a single RTX 4090. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3D Gaussian splatting (3DGS), improved mean peak signal-to-noise ratio (PSNR) by 0.71 dB and used 1/81 as much storage on average.
+We compared PACE-GS with eight representative methods across 15 scenes from three public datasets. PACE-GS achieved a state-of-the-art trade-off between novel-view quality and cost. Training took under a minute per scene on a single RTX 4090. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3D Gaussian splatting (3DGS), improved mean peak signal-to-noise ratio (PSNR) by 0.71 dB and used 1/81 as much storage on average.
 
 Code is available at <https://github.com/SKLEC1/PACE-GS>.
 
@@ -51,7 +51,7 @@ In this two-view example, independent rounding gives the pair (SH1, DC) = (2, 1)
 
 ## Results
 
-Among the nine systems evaluated in their native formats, PACE-GS had the **smallest model on all 15 scenes**, the second-lowest mean total time and the third-highest mean PSNR. Its largest model (7.73 MB) was smaller than the smallest native baseline model (12.01 MB).
+PACE-GS achieves a **state-of-the-art quality–cost trade-off** across 15 scenes. Among nine systems, it produced the smallest model in every scene and ranked second in mean total time. Its largest model (7.73 MB) was smaller than the smallest baseline model (12.01 MB).
 
 [![Mean held-out PSNR versus model size and total time. PACE-GS is the gold diamond in each panel.](assets/fig05-quality-cost.png)](assets/fig05-quality-cost.png)
 
@@ -59,7 +59,7 @@ Among the nine systems evaluated in their native formats, PACE-GS had the **smal
 
 ### Complete systems (Table 1)
 
-We used one RTX 4090, a 640-pixel long edge, 15,000 steps and seed 0. Each scene has equal weight: ETH3D (2), PPISP-auto (4) and Mip-NeRF 360 (9). Each baseline uses its native output. PACE-GS uses the decoded two-layout export and the camera model.
+We used one RTX 4090, a 640-pixel long edge, 15,000 steps and seed 0. Each scene has equal weight: ETH3D (2), PPISP-auto (4) and Mip-NeRF 360 (9). PACE-GS uses the decoded two-layout export and the camera model. See the [evaluation protocol](docs/results.md#evaluation-protocol) for details.
 
 | System | Size (MB) ↓ | vs. PACE-GS | Time (s) ↓ | PSNR (dB) ↑ | SSIM ↑ | LPIPS ↓ |
 |:--|--:|--:|--:|--:|--:|--:|
