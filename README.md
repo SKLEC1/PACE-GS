@@ -28,7 +28,7 @@ We present PACE-GS for fast reconstruction and compact storage. We jointly fit t
 
 We compared the native outputs of PACE-GS and eight representative baselines, including recent state-of-the-art methods. PACE-GS produced the smallest models on all 15 scenes across three public datasets while maintaining highly competitive novel-view quality. Training took under a minute per scene on a single RTX 4090. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3D Gaussian splatting (3DGS), improved mean peak signal-to-noise ratio (PSNR) by 0.71 dB and used 1/81 as much storage on average.
 
-Code is available in the [<span class="list-group-item-primary bg-light">PACE-GS repository</span>](https://github.com/SKLEC1/PACE-GS).
+Code is available at <https://github.com/SKLEC1/PACE-GS>.
 
 ## How it works
 
