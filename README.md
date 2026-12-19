@@ -22,7 +22,7 @@
 
 ## Abstract
 
-Faster reconstruction makes virtual tours and 3D site archives easier to update, while compact models reduce storage and transmission costs. Using fewer Gaussians and fewer bits can compromise novel-view quality. Direct fitting can mistake exposure differences for view-dependent color changes, and independent quantization ignores how spherical harmonic coefficients combine in each view.
+Fast reconstruction simplifies updates to virtual tours and 3D site archives. Compact models cost less to store and transmit. In 3D Gaussian splatting, fewer Gaussians and fewer bits can impair novel-view quality. When fitting multiview images, some methods may mistake exposure differences for view-dependent color changes. Quantizing spherical harmonic coefficients separately ignores their joint effect on rendered color.
 
 We present PACE-GS for fast reconstruction and compact storage. We jointly fit the scene and camera response, then use the fitted scene colors to guide compression. The encoder adjusts the constant term to offset shared rounding errors, then refines it jointly with first-order coefficients under a byte budget. Standard SPZ decoders can read the result.
 
