@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="#abstract">Abstract</a> &nbsp;·&nbsp;
+  <a href="assets/graphical-abstract.png">Graphical abstract</a> &nbsp;·&nbsp;
   <a href="#how-it-works">Method</a> &nbsp;·&nbsp;
   <a href="#results">Results</a> &nbsp;·&nbsp;
   <a href="#getting-started">Quick start</a> &nbsp;·&nbsp;
@@ -15,9 +16,9 @@
   <strong>26.51 dB</strong> PSNR
 </p>
 
-[![Five systems rendering the same held-out view of the ETH3D courtyard. PACE-GS is on the right.](assets/fig01-courtyard.png)](assets/fig01-courtyard.png)
+[![A held-out courtyard photograph and five renderings of the marked window.](assets/fig01-courtyard.png)](assets/fig01-courtyard.png)
 
-**[ETH3D · courtyard](docs/results.md#courtyard).** Each strip shows the same viewpoint. PSNR, SSIM and LPIPS are averages over all five test views. The bottom row shows total time and model size. [Figure credits](assets/CREDITS.md)
+**[ETH3D · courtyard](docs/results.md#courtyard).** The top panel shows the held-out photograph and the marked window. Below, 3DGS, PPISP, FastGS, LiteGS and PACE-GS render that window at the evaluation resolution. PSNR, SSIM and LPIPS are means over five test views. Time includes fitting and encoding; size includes any camera model. [Figure credits](assets/CREDITS.md)
 
 ## Abstract
 
@@ -25,7 +26,7 @@ Faster reconstruction makes virtual tours and 3D site archives easier to update,
 
 We present PACE-GS for fast reconstruction and compact storage. We jointly fit the scene and camera response, then use the fitted scene colors to guide compression. The encoder adjusts the constant term to offset shared rounding errors, then refines it jointly with first-order coefficients under a byte budget. Standard SPZ decoders can read the result.
 
-We compared the native outputs of PACE-GS and eight representative baselines, including recent state-of-the-art methods. PACE-GS produced the smallest models on all 15 scenes across three public datasets while maintaining highly competitive novel-view quality. Training took under a minute per scene on a single RTX 4090. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3DGS, improved mean PSNR by 0.71 dB and used 1/81 as much storage on average.
+We compared the native outputs of PACE-GS and eight representative baselines, including recent state-of-the-art methods. PACE-GS produced the smallest models on all 15 scenes across three public datasets while maintaining highly competitive novel-view quality. Training took under a minute per scene on a single RTX 4090. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3D Gaussian splatting (3DGS), improved mean peak signal-to-noise ratio (PSNR) by 0.71 dB and used 1/81 as much storage on average.
 
 Code is available at <https://github.com/SKLEC1/PACE-GS>.
 
@@ -91,6 +92,15 @@ White and yellow boxes mark the top and bottom crops. Image scores are scene mea
 | [![Struktur28 reference photograph](assets/struktur-reference.png)](assets/struktur-reference.png) | [![Held-out render from the official SPZ](assets/struktur-stock.png)](assets/struktur-stock.png) | [![Held-out render from the PACE SPZ](assets/struktur-pace.png)](assets/struktur-pace.png) |
 
 *Struktur28, NVIDIA PPISP-auto.* The camera is the middle entry of the held-out list; it was not used to fit the scene or the encoder. Both renders use the same frozen reconstruction, sensor controller, and pose. Click a panel for its full 640 × 479 image. [Image credit and license](assets/CREDITS.md).
+
+</details>
+
+<details>
+<summary><strong>Color coding on frozen models · bonsai, room and kitchen</strong></summary>
+
+[![Floating-point, official SPZ and PACE renders with matching details and error maps.](assets/fig06-codec-errors.jpg)](assets/fig06-codec-errors.jpg)
+
+For each scene, the model and camera pose stay fixed. The heat maps show the mean absolute RGB error against the floating-point rendering, clipped at 12 out of 255. This ablation uses the 14-candidate encoder and reports encoding time only. The system comparison above uses two candidates and reports total time.
 
 </details>
 
