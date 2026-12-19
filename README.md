@@ -1,13 +1,13 @@
 <h1 align="center">PACE-GS: Efficient Gaussian Splatting<br>with View-Aware Color Encoding</h1>
 
 <p align="center">
-  <a href="#abstract">Abstract</a> &nbsp;·&nbsp;
-  <a href="assets/graphical-abstract.png">Graphical abstract</a> &nbsp;·&nbsp;
-  <a href="#how-it-works">Method</a> &nbsp;·&nbsp;
-  <a href="#results">Results</a> &nbsp;·&nbsp;
-  <a href="#getting-started">Quick start</a> &nbsp;·&nbsp;
-  <a href="docs/setup.md">Reproduction guide</a> &nbsp;·&nbsp;
-  <a href="docs/per-scene.csv">Benchmark CSV</a>
+  <a href="#abstract"><span class="list-group-item-primary bg-light">Abstract</span></a> &nbsp;·&nbsp;
+  <a href="assets/graphical-abstract.png"><span class="list-group-item-primary bg-light">Graphical abstract</span></a> &nbsp;·&nbsp;
+  <a href="#how-it-works"><span class="list-group-item-primary bg-light">Method</span></a> &nbsp;·&nbsp;
+  <a href="#results"><span class="list-group-item-primary bg-light">Results</span></a> &nbsp;·&nbsp;
+  <a href="#getting-started"><span class="list-group-item-primary bg-light">Quick start</span></a> &nbsp;·&nbsp;
+  <a href="docs/setup.md"><span class="list-group-item-primary bg-light">Reproduction guide</span></a> &nbsp;·&nbsp;
+  <a href="docs/per-scene.csv"><span class="list-group-item-primary bg-light">Benchmark CSV</span></a>
 </p>
 
 <p align="center">
@@ -18,25 +18,25 @@
 
 [![A held-out courtyard photograph and five renderings of the marked window.](assets/fig01-courtyard.png)](assets/fig01-courtyard.png)
 
-**[ETH3D · courtyard](docs/results.md#courtyard).** The top panel shows the held-out photograph and the marked window. Below, 3DGS, PPISP, FastGS, LiteGS and PACE-GS render that window at the evaluation resolution. PSNR, SSIM and LPIPS are means over five test views. Time includes fitting and encoding; size includes any camera model. [Figure credits](assets/CREDITS.md)
+**[<span class="list-group-item-primary bg-light">ETH3D · courtyard</span>](docs/results.md#courtyard).** The top panel shows the held-out photograph and the marked window. Below, 3DGS, PPISP, FastGS, LiteGS and PACE-GS render that window at the evaluation resolution. PSNR, SSIM and LPIPS are means over five test views. Time includes fitting and encoding; size includes any camera model. [<span class="list-group-item-primary bg-light">Figure credits</span>](assets/CREDITS.md)
 
 ## Abstract
 
-Fast reconstruction simplifies updates to virtual tours and 3D site archives. Compact models cost less to store and transmit. In 3D Gaussian splatting, fewer Gaussians and fewer bits can impair novel-view quality. When fitting multiview images, some methods may mistake exposure differences for view-dependent color changes. Quantizing spherical harmonic coefficients separately ignores their joint effect on rendered color.
+Fast reconstruction simplifies updates to virtual tours and 3D site archives. Compact models cost less to store and transmit. In 3D Gaussian splatting, fewer Gaussians and bits can impair novel-view quality. Without a separate camera response model, exposure differences across views are hard to distinguish from view-dependent color changes. Quantizing spherical harmonic coefficients separately ignores their joint effect on rendered color.
 
 We present PACE-GS for fast reconstruction and compact storage. We jointly fit the scene and camera response, then use the fitted scene colors to guide compression. The encoder adjusts the constant term to offset shared rounding errors, then refines it jointly with first-order coefficients under a byte budget. Standard SPZ decoders can read the result.
 
 We compared the native outputs of PACE-GS and eight representative baselines, including recent state-of-the-art methods. PACE-GS produced the smallest models on all 15 scenes across three public datasets while maintaining highly competitive novel-view quality. Training took under a minute per scene on a single RTX 4090. At equal iteration counts, PACE-GS trained 5.82× as fast as the original 3D Gaussian splatting (3DGS), improved mean peak signal-to-noise ratio (PSNR) by 0.71 dB and used 1/81 as much storage on average.
 
-Code is available at <https://github.com/SKLEC1/PACE-GS>.
+Code is available in the [<span class="list-group-item-primary bg-light">PACE-GS repository</span>](https://github.com/SKLEC1/PACE-GS).
 
 ## How it works
 
 [![A scene and a camera model are fitted together. Visibility guides color encoding, and the camera model can be applied after decoding.](assets/fig02-framework.png)](assets/fig02-framework.png)
 
-**Reconstruction.** A window reflection shifts with the viewpoint, while automatic exposure can darken the entire building. PACE-GS fits a camera model to account for exposure and color changes so the Gaussians can represent the reflection. The [15,000-step schedule](pace_gs/training.py) includes 12,857 joint updates and 2,143 camera-controller updates.
+**Reconstruction.** A window reflection shifts with the viewpoint, while automatic exposure can darken the entire building. PACE-GS fits a camera model to account for exposure and color changes so the Gaussians can represent the reflection. The [<span class="list-group-item-primary bg-light">15,000-step schedule</span>](pace_gs/training.py) includes 12,857 joint updates and 2,143 camera-controller updates.
 
-**Encoding.** A viewer sees the sum of the color terms, so errors from rounding them separately can reinforce one another. The [encoder](pace_gs/color.py) estimates that error from up to 16 training poses, giving more weight to directions where a Gaussian contributes more to the image. It adjusts the constant and first-order color codes, then [checks the compressed file size](pace_gs/export.py). No retraining or test photographs are needed.
+**Encoding.** A viewer sees the sum of the color terms, so errors from rounding them separately can reinforce one another. The [<span class="list-group-item-primary bg-light">encoder</span>](pace_gs/color.py) estimates that error from up to 16 training poses, giving more weight to directions where a Gaussian contributes more to the image. It adjusts the constant and first-order color codes, then [<span class="list-group-item-primary bg-light">checks the compressed file size</span>](pace_gs/export.py). No retraining or test photographs are needed.
 
 <details>
 <summary><strong>Why visibility changes the best color code</strong></summary>
@@ -47,7 +47,7 @@ In this two-view example, independent rounding gives the pair (SH1, DC) = (2, 1)
 
 </details>
 
-**Viewing.** A standard SPZ v4 decoder reads `scene.spz`. For the camera-matched images in the benchmark, the [renderer](pace_gs/render.py) also applies the frozen `isp.pth` camera model. Both files count toward the reported size. The diagram shows *Valiant* from [NVIDIA PPISP-auto](assets/CREDITS.md).
+**Viewing.** A standard SPZ v4 decoder reads `scene.spz`. For the camera-matched images in the benchmark, the [<span class="list-group-item-primary bg-light">renderer</span>](pace_gs/render.py) also applies the frozen `isp.pth` camera model. Both files count toward the reported size. The diagram shows *Valiant* from [<span class="list-group-item-primary bg-light">NVIDIA PPISP-auto</span>](assets/CREDITS.md).
 
 ## Results
 
@@ -55,7 +55,7 @@ Among the nine systems evaluated in their native formats, PACE-GS had the **smal
 
 [![Mean held-out PSNR versus model size and total time. PACE-GS is the gold diamond in each panel.](assets/fig05-quality-cost.png)](assets/fig05-quality-cost.png)
 
-[Dataset means](docs/results.md#quality-by-dataset-table-a1) · [All 135 measurements](docs/results.md#per-scene-results) · [Evaluation protocol](docs/results.md#evaluation-protocol) · [Encoder ablation](docs/results.md#encoder-only-comparison)
+[<span class="list-group-item-primary bg-light">Dataset means</span>](docs/results.md#quality-by-dataset-table-a1) · [<span class="list-group-item-primary bg-light">All 135 measurements</span>](docs/results.md#per-scene-results) · [<span class="list-group-item-primary bg-light">Evaluation protocol</span>](docs/results.md#evaluation-protocol) · [<span class="list-group-item-primary bg-light">Encoder ablation</span>](docs/results.md#encoder-only-comparison)
 
 ### Complete systems (Table 1)
 
@@ -73,14 +73,14 @@ We used one RTX 4090, a 640-pixel long edge, 15,000 steps and seed 0. Each scene
 | FastGS [CVPR'26] | 38.73 | 7.72× | **46.43** | 25.82 | 0.8139 | 0.1829 |
 | **PACE-GS** [Ours] | **5.01** | 1.00× | 55.08<br><sub>(enc. 3.30 s)</sub> | 26.51 | 0.8210 | 0.1671 |
 
-Time includes encoding. The **5.82×** speedup compares training alone (301.20 s vs. 51.77 s). We calculate totals, differences and ratios before rounding. GS-W storage excludes reference photos (≥). The plot skips 440–1260 s, where there are no measurements.
+Time includes training and any separate encoding. The **5.82×** speedup compares training alone (301.20 s vs. 51.77 s). We calculate totals, differences and ratios before rounding. GS-W excludes reference photos, so its size and size ratio are lower bounds (≥). The plot skips 440–1260 s, where no system mean falls.
 
 <details>
 <summary><strong>Compare held-out views and magnified details · office and courtyard</strong></summary>
 
 [![Two ETH3D reference photographs and six reconstructions per scene, with matched close-ups of desk objects and windows.](assets/fig04-system-views.jpg)](assets/fig04-system-views.jpg)
 
-White and yellow boxes mark the top and bottom crops. Image scores are scene means across four test views for [office](docs/results.md#office) and five for [courtyard](docs/results.md#courtyard). The [ETH3D photographs](https://www.eth3d.net/datasets) are resized and cropped under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+White and yellow boxes mark the top and bottom crops. Image scores are scene means across four test views for [<span class="list-group-item-primary bg-light">office</span>](docs/results.md#office) and five for [<span class="list-group-item-primary bg-light">courtyard</span>](docs/results.md#courtyard). The [<span class="list-group-item-primary bg-light">ETH3D photographs</span>](https://www.eth3d.net/datasets) are resized and cropped under [<span class="list-group-item-primary bg-light">CC BY-NC-SA 4.0</span>](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
 </details>
 
@@ -91,7 +91,7 @@ White and yellow boxes mark the top and bottom crops. Image scores are scene mea
 |:--:|:--:|:--:|
 | [![Struktur28 reference photograph](assets/struktur-reference.png)](assets/struktur-reference.png) | [![Held-out render from the official SPZ](assets/struktur-stock.png)](assets/struktur-stock.png) | [![Held-out render from the PACE SPZ](assets/struktur-pace.png)](assets/struktur-pace.png) |
 
-*Struktur28, NVIDIA PPISP-auto.* The camera is the middle entry of the held-out list; it was not used to fit the scene or the encoder. Both renders use the same frozen reconstruction, sensor controller, and pose. Click a panel for its full 640 × 479 image. [Image credit and license](assets/CREDITS.md).
+*Struktur28, NVIDIA PPISP-auto.* The camera is the middle entry of the held-out list; it was not used to fit the scene or the encoder. Both renders use the same frozen reconstruction, sensor controller, and pose. Click a panel for its full 640 × 479 image. [<span class="list-group-item-primary bg-light">Image credit and license</span>](assets/CREDITS.md).
 
 </details>
 
@@ -116,7 +116,7 @@ python docs/check_results.py
 
 ### Reconstruct and export a scene
 
-Install the [pinned CUDA backends and SPZ utilities](docs/setup.md), then [prepare the data](docs/setup.md#data-and-protocol). The example uses ETH3D office in a POSIX shell. Run from the repository root with new or empty output directories. For PPISP-auto, switch to `--split-policy by-camera`.
+Install the [<span class="list-group-item-primary bg-light">pinned CUDA backends and SPZ utilities</span>](docs/setup.md), then [<span class="list-group-item-primary bg-light">prepare the data</span>](docs/setup.md#data-and-protocol). The example uses ETH3D office in a POSIX shell. Run from the repository root with new or empty output directories. For PPISP-auto, switch to `--split-policy by-camera`.
 
 ```bash
 # 1. Undistorted source images + calibrated COLMAP sparse model (ETH3D example).
@@ -151,22 +151,22 @@ python -m pace_gs render \
   --out runs/office/test
 ```
 
-If you have a fitted degree-3 PLY, its frozen camera model and ordered training poses, start at **step 3**. For canonical rendering, omit `--isp` and `--train-cameras` from **render**. To score the unrounded images, install the [metric dependencies](docs/setup.md) and add `--reference-images runs/office/input/images` to **render**.
+If you have a fitted degree-3 PLY, its frozen camera model and ordered training poses, start at **step 3**. For canonical rendering, omit `--isp` and `--train-cameras` from **render**. To score the unrounded images, install the [<span class="list-group-item-primary bg-light">metric dependencies</span>](docs/setup.md) and add `--reference-images runs/office/input/images` to **render**.
 
 <details>
 <summary><strong>Code map</strong></summary>
 
 | Path | Role |
 |---|---|
-| [prepare.py](pace_gs/prepare.py) · [training.py](pace_gs/training.py) · [preset.json](pace_gs/preset.json) | Train-only COLMAP preparation and the joint reconstruction schedule |
-| [color.py](pace_gs/color.py) · [native.py](pace_gs/native.py) · [stream.py](pace_gs/stream.py) | Visibility-weighted color correction, byte budgeting, SPZ v4 streams |
-| [export.py](pace_gs/export.py) · [render.py](pace_gs/render.py) · [metrics.py](pace_gs/metrics.py) | Frozen-model export, standard decoding, held-out rendering and metrics |
-| [tests/](tests) · [setup](docs/setup.md) | Portable tests, official codec interoperability and pinned dependency instructions |
+| [<span class="list-group-item-primary bg-light">prepare.py</span>](pace_gs/prepare.py) · [<span class="list-group-item-primary bg-light">training.py</span>](pace_gs/training.py) · [<span class="list-group-item-primary bg-light">preset.json</span>](pace_gs/preset.json) | Train-only COLMAP preparation and the joint reconstruction schedule |
+| [<span class="list-group-item-primary bg-light">color.py</span>](pace_gs/color.py) · [<span class="list-group-item-primary bg-light">native.py</span>](pace_gs/native.py) · [<span class="list-group-item-primary bg-light">stream.py</span>](pace_gs/stream.py) | Visibility-weighted color correction, byte budgeting, SPZ v4 streams |
+| [<span class="list-group-item-primary bg-light">export.py</span>](pace_gs/export.py) · [<span class="list-group-item-primary bg-light">render.py</span>](pace_gs/render.py) · [<span class="list-group-item-primary bg-light">metrics.py</span>](pace_gs/metrics.py) | Frozen-model export, standard decoding, held-out rendering and metrics |
+| [<span class="list-group-item-primary bg-light">tests/</span>](tests) · [<span class="list-group-item-primary bg-light">setup</span>](docs/setup.md) | Portable tests, official codec interoperability and pinned dependency instructions |
 
 </details>
 
 ## Acknowledgments
 
-We thank the authors and contributors of [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting), [FastGS](https://github.com/fastgs/FastGS), [PPISP](https://github.com/nv-tlabs/ppisp), [SPZ](https://github.com/nianticlabs/spz), and [COLMAP](https://github.com/colmap/colmap) for sharing their work with the research community.
+We thank the authors and contributors of [<span class="list-group-item-primary bg-light">3D Gaussian Splatting</span>](https://github.com/graphdeco-inria/gaussian-splatting), [<span class="list-group-item-primary bg-light">FastGS</span>](https://github.com/fastgs/FastGS), [<span class="list-group-item-primary bg-light">PPISP</span>](https://github.com/nv-tlabs/ppisp), [<span class="list-group-item-primary bg-light">SPZ</span>](https://github.com/nianticlabs/spz), and [<span class="list-group-item-primary bg-light">COLMAP</span>](https://github.com/colmap/colmap) for sharing their work with the research community.
 
-[Figure credits](assets/CREDITS.md) · [Datasets and third-party terms](docs/third-party.md)
+[<span class="list-group-item-primary bg-light">Figure credits</span>](assets/CREDITS.md) · [<span class="list-group-item-primary bg-light">Datasets and third-party terms</span>](docs/third-party.md)
